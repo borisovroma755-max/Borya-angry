@@ -8,14 +8,18 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip mod source
-        run: unzip -o hostileborya-forge-1.20.1.zip -d mod_src
+      - name: Unzip and patch Gradle config
+        run: |
+          rm -f ~/.m2/toolchains.xml
+          unzip -o hostileborya-forge-1.20.1.zip -d mod_src
+          sed -i "/foojay-resolver-convention/d" mod_src/settings.gradle
+          sed -i "s/java.toolchain.languageVersion = JavaLanguageVersion.of(17)/java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }/" mod_src/build.gradle
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -31,13 +35,7 @@ jobs:
 
       - name: Build Mod JAR
         working-directory: mod_src
-        run: |
-          gradle reobfJar --no-daemon --console=plain \
-            -Dorg.gradle.java.installations.auto-detect=false \
-            -Dorg.gradle.java.installations.auto-download=false \
-            -Dorg.gradle.java.installations.paths="$JAVA_HOME" \
-            -Dorg.gradle.internal.http.connectionTimeout=30000 \
-            -Dorg.gradle.internal.http.socketTimeout=60000
+        run: gradle reobfJar --no-daemon --console=plain --info
 
       - name: Upload Built Mod JAR
         uses: actions/upload-artifact@v4
