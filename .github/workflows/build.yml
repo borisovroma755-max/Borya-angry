@@ -20,10 +20,10 @@ jobs:
           unzip -o hostileborya-forge-1.20.1.zip -d mod_src
           sed -i "/foojay-resolver-convention/d" mod_src/settings.gradle
           sed -i "s/java.toolchain.languageVersion = JavaLanguageVersion.of(17)/java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }/" mod_src/build.gradle
-          sed -i 's|https://maven.minecraftforge.net/|https://bmclapi2.bangbang93.com/maven/|g' mod_src/settings.gradle
           cat << 'EOF' >> mod_src/build.gradle
 
           repositories {
+              maven { url = 'https://maven.minecraftforge.net/' }
               mavenCentral()
           }
           EOF
