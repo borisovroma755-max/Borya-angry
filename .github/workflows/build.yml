@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
 
     steps:
       - name: Checkout repository
@@ -26,10 +27,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.1.1'
+          cache-disabled: true
 
       - name: Build Mod JAR
         working-directory: mod_src
-        run: gradle build --no-daemon
+        run: |
+          gradle reobfJar --no-daemon --console=plain \
+            -Dorg.gradle.java.installations.auto-detect=false \
+            -Dorg.gradle.java.installations.auto-download=false \
+            -Dorg.gradle.java.installations.paths="$JAVA_HOME" \
+            -Dorg.gradle.internal.http.connectionTimeout=30000 \
+            -Dorg.gradle.internal.http.socketTimeout=60000
 
       - name: Upload Built Mod JAR
         uses: actions/upload-artifact@v4
